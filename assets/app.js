@@ -232,9 +232,9 @@ function concept() {
   const story = $('#cStory'), cards = $$('.step-card');
   const phases = [
     [4, 1, 'Float. At night nobody is in, so comfort is free. Both controllers let the room drift down.'],
-    [6, 2, 'Land. The typical controller starts to heat at 04:00, toward the middle of the band. Our controller waits. It starts the warm-up just in time to land the room on the low edge of the band at 06:00.'],
+    [6, 2, 'Land. The typical controller heats from 04:00, toward the middle of the band. Our controller waits, then lands the room on the low edge just in time for 06:00.'],
     [15, 3, 'Learn. During the day the room stays on the edge plus a small learned margin. Holding the edge needs less power than holding the middle.'],
-    [19, 1, 'Float again. At 15:00 the controller finds that this room is empty for the rest of the day. The room may drift down to 290 K.'],
+    [19, 1, 'Float again. At 15:00 the controller finds that this room is empty for the rest of the day, so it lets the room drift down.'],
     [24.01, 1, 'Everyone has left by 19:00. Comfort is free again until the morning.']
   ];
   const SUMMARY = 'In short: let the room float while comfort is free. Land it on the nearer edge just in time. Learn each room as you go.';
@@ -335,9 +335,9 @@ function demo() {
   }
   function rebuild() { els = [build(planE, 'e'), build(planB, 'b')]; lastJ = -1; show(t); }
   const stories = [
-    [340, 'Night. Nobody is in the building, so comfort is free. Both controllers let the rooms cool down, and power is almost zero.'],
-    [360, '05:40. Our controller starts the warm-up, just early enough to put each room on the low edge of the band by about 06:00. It uses at most 256 kW. The baseline waits.'],
-    [395, '06:00. People start to arrive. Most of our rooms are already on the 294 K edge, and the last ones land by 06:10, before anyone sits in them. The baseline starts only now, at 1,225 kW, and its rooms are still cold. Red outlines: people who feel it.'],
+    [340, 'Night. Nobody is in, so comfort is free. Both controllers let the rooms cool down.'],
+    [360, '05:40. Our controller starts the warm-up, just early enough to put each room on the band edge by 06:00. The baseline waits.'],
+    [395, '06:00. People start to arrive, and our rooms are already in the band. The baseline starts only now, at 1,225 kW, and its rooms are still cold. Red outlines: people who feel it.'],
     [780, 'Morning. Our controller holds each occupied room on the edge with just enough heat. The baseline swings: some rooms get too warm, and others stay too cold.'],
     [1140, 'From 13:00, people leave. Our controller matches each drop in the head count to a room. A room that it finds empty may drift down (teal outline).'],
     [1440, '19:00. Everyone has left. Both controllers let the building drift until the morning.'],
@@ -565,7 +565,7 @@ function grow(box) {
   if (RM) go(); else onView(box, () => requestAnimationFrame(go), 0.4);
 }
 function ablation() {
-  const rows = [['No prediction: a PI controller per room (Land)', 98.9], ['Track a target, not the band edge (Float)', 14.3], ['No empty-room detection (Learn)', 2.7],
+  const rows = [['No prediction: a simple feedback rule per room (Land)', 98.9], ['Track a target, not the band edge (Float)', 14.3], ['No empty-room detection (Learn)', 2.7],
     ['Fixed margins, not learned ones (Learn)', 1.3], ['No cooling with night air before hot days', 0.6], ['No quick catch-up after a late start (Land)', 0.5]];
   const vmax = 17, box = $('#abl');
   box.innerHTML = rows.map(([n, v]) => {
@@ -587,8 +587,8 @@ function scatter() {
       s += `<line x1="${X(v)}" x2="${X(v)}" y1="${T0}" y2="${T0 + side}" stroke="${C.grid}"/><line x1="${x0}" x2="${x0 + side}" y1="${Y(v)}" y2="${Y(v)}" stroke="${C.grid}"/>`;
       s += `<text x="${X(v)}" y="${T0 + side + 15}" text-anchor="middle" font-size="11" fill="${C.muted}">${v}</text><text x="${x0 - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="${C.muted}">${v}</text>`;
     }
-    s += `<text x="${x0 + side / 2}" y="${T0 + side + 32}" text-anchor="middle" font-size="11.5" fill="${C.muted}">best baseline's score × 10³ (log scale)</text>`;
-    s += `<text transform="translate(${x0 - (sm ? 28 : 34)} ${T0 + side / 2}) rotate(-90)" text-anchor="middle" font-size="11.5" fill="${C.muted}">our score × 10³ (log scale)</text>`;
+    s += `<text x="${x0 + side / 2}" y="${T0 + side + 32}" text-anchor="middle" font-size="11.5" fill="${C.muted}">best baseline's score × 1,000 (log scale)</text>`;
+    s += `<text transform="translate(${x0 - (sm ? 28 : 34)} ${T0 + side / 2}) rotate(-90)" text-anchor="middle" font-size="11.5" fill="${C.muted}">our score × 1,000 (log scale)</text>`;
     s += `<line x1="${X(0.8)}" y1="${Y(0.8)}" x2="${X(260)}" y2="${Y(260)}" stroke="${C.base}" stroke-width="1.8"/>`;
     s += `<text transform="translate(${X(60)} ${Y(60) - 7}) rotate(-45)" text-anchor="middle" font-size="11" font-weight="600" fill="${C.base}">same cost</text>`;
     s += `<text transform="translate(${X(4)} ${Y(4) + 15}) rotate(-45)" text-anchor="middle" font-size="11" font-weight="600" fill="${C.edith}">ours costs less</text>`;
@@ -634,10 +634,10 @@ function ladder() {
   const NAMES = ['A rule-based start', 'Rule tuning', 'Rule tuning', 'Pump pressure for the reheat coils', 'Just-in-time warm-up start', 'Heat with the least air',
     'Room rules scaled by floor area; summer boiler rule', 'A learned heat model per room', 'Warm-up start from the model', 'Warm-up start from the model, with a safety check', 'Rules for very cold weather',
     'Land on the band edge', 'Learned margins per room', 'Find empty rooms', 'Warm-up goal', 'More fan pressure for rooms that need more air', 'Warm-up goal, finer',
-    'Faster warm-up in cold weather', 'Warm-up timing in very cold weather', 'AHU air temperature at day end and in mild weather', 'More warm-up rules', 'Morning cool-down timing on hot days',
+    'Faster warm-up in cold weather', 'Warm-up timing in very cold weather', 'Supply-air temperature at day end and in mild weather', 'More warm-up rules', 'Morning cool-down timing on hot days',
     'Deeper drift for empty rooms', 'Heating margins', 'Margins and hot-day drift', 'Drift and margins together', 'Quick catch-up after a late start',
     'Empty-room detection: all rooms checked together', 'Empty-room detection, refined', 'Empty-room detection, morning fix', 'Cooling with night air before hot days', 'Extra pump pressure for the reheat coils',
-    'Night-air limits; AHU air temperature ignores empty rooms', 'Pump pressure, final setting'];
+    'Night-air limits; supply-air temperature ignores empty rooms', 'Pump pressure, final setting'];
   const CLS = { rules: 'Rules and tuning', core: 'Model and control core', occ: 'Empty rooms', heat: 'Heating and warm-up', hot: 'Hot weather' };
   const V = D.ladder, n = V.length;
   const card = $('#ladFig').closest('.card'), tip = $('#ladTip');
@@ -648,7 +648,7 @@ function ladder() {
     const X = i => L + (W - L - R) * i / (n - 1), Y = v => T0 + (H - T0 - B) * (1 - (v * 1000 - lo) / (hi - lo));
     let s = '';
     for (const v of [6, 8, 10, 12]) s += `<line x1="${L}" x2="${W - R}" y1="${Y(v / 1000)}" y2="${Y(v / 1000)}" stroke="${C.grid}"/><text x="${L - 6}" y="${Y(v / 1000) + 4}" text-anchor="end" font-size="11" fill="${C.muted}">${v}</text>`;
-    s += `<text x="${L}" y="${T0 - 4}" font-size="11" fill="${C.muted}">score × 10³ (lower is better)</text>`;
+    s += `<text x="${L}" y="${T0 - 4}" font-size="11" fill="${C.muted}">score × 1,000 (lower is better)</text>`;
     for (const i of [0, 4, 9, 14, 19, 24, 29, 33]) s += `<text x="${X(i)}" y="${H - B + 17}" text-anchor="middle" font-size="11" fill="${C.muted}">${i + 1}</text>`;
     s += `<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle" font-size="11.5" fill="${C.muted}">iteration, in order</text>`;
     s += `<line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="${C.axis}"/>`;
@@ -662,7 +662,8 @@ function ladder() {
     if (u > 0.98 && !sm) {
       [[7, 'learned room model'], [11, 'land on the band edge'], [13, 'find empty rooms']].forEach(([i, lab], k) => {
         const x = X(i), yb = Y(V[i].train) + 9, yl = yb + 15 + k * 15;
-        s += `<line x1="${x}" x2="${x}" y1="${yb}" y2="${yl - 10}" stroke="${C.axis}"/><text x="${x + 4}" y="${yl}" font-size="11.5" fill="${C.ink}">${lab}</text>`;
+        const left = k === 0;
+        s += `<line x1="${x}" x2="${x}" y1="${yb}" y2="${yl - 10}" stroke="${C.axis}"/><text x="${left ? x - 4 : x + 4}" y="${yl}" text-anchor="${left ? 'end' : 'start'}" font-size="11.5" fill="${C.ink}">${lab}</text>`;
       });
       const e = V[n - 1], xe = X(n - 1) + 8;
       s += `<g font-size="11.5" font-weight="700"><text x="${xe}" y="${Y(e.held) - 3}" fill="${C.held}">${(e.held * 1000).toFixed(2)}</text><text x="${xe}" y="${Y(e.lb) + 12}" fill="${C.ink}">${(e.lb * 1000).toFixed(2)}</text><text x="${xe}" y="${Y(e.train) + 4}" fill="${C.edith}">${(e.train * 1000).toFixed(2)}</text></g>`;
