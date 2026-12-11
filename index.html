@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Float, Land, Learn</title>
+<meta name="description" content="Float, Land, Learn: transferable HVAC control for unseen buildings. A controller that spends energy only where someone feels it, and learns each building while it runs. NeurIPS 2026, The Smart Buildings Challenge.">
+<meta property="og:title" content="Float, Land, Learn: Transferable HVAC Control for Unseen Buildings">
+<meta property="og:description" content="Spend energy only where someone feels it, and learn each building while you control it. 88% less cost than the best baseline.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#F7F2E9">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#problem">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="nav-home" href="#top">Float, Land, Learn</a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#problem">Problem</a>
+      <a href="#idea">Idea</a>
+      <a href="#day">One day</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a class="nav-gl" href="#glossary">Glossary</a>
+      <a href="#paper">Paper</a>
+      <a href="#cite">Cite</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="top">
+  <div class="wrap hero-head">
+    <p class="venue">NeurIPS 2026 · Paris · The Smart Buildings Challenge</p>
+    <h1>Float, Land, Learn</h1>
+    <p class="subtitle">Transferable HVAC control for unseen buildings</p>
+    <p class="authors">
+      <a href="https://www.linkedin.com/in/kavin-aravindhan-r/">Kavin Aravindhan Rajkumar<sup>1</sup></a>
+      <a href="https://www.linkedin.com/in/sriroopar/">Sri Roopa Ramesh Babu<sup>2</sup></a>
+      <a href="https://www.linkedin.com/in/sivasathwikkommi/">Siva Sathwik Kommi<sup>3</sup></a>
+    </p>
+    <p class="affil"><span><sup>1</sup>Distyl AI</span><span><sup>2</sup>Red Hat</span><span><sup>3</sup>Stony Brook University</span></p>
+    <p class="award"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 5.6 6 .7-4.5 4.1 1.3 6L12 15.4 6.6 18.4l1.3-6L3.4 8.3l6-.7z"/></svg>Round-one paper · 5th of 15 winners</p>
+    <div class="actions">
+      <a class="btn" href="https://openreview.net/forum?id=tbB7JrCJaq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l6 6v14H6z M14 2v6h6"/></svg>Paper</a>
+      <a class="btn" href="assets/float-land-learn-poster.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4z M8 7h8 M8 11h8 M8 15h5"/></svg>Poster</a>
+      <span class="code-wrap">
+        <button class="btn btn-ghost" id="codeBtn" type="button" aria-expanded="false" aria-controls="codePop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5 M16 7l5 5-5 5"/></svg>Code</button>
+        <span class="pop" id="codePop" role="status" hidden>We will release the code here after the competition ends (15 January 2027).</span>
+      </span>
+      <a class="btn btn-ghost" href="#cite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4c0 3-1.5 5-4 6 M15 7h4v4c0 3-1.5 5-4 6"/></svg>Cite</a>
+    </div>
+    <p class="idea-line">Spend energy only where someone feels it, and learn each building while you control it.</p>
+  </div>
+
+  <div class="wrap-wide">
+    <figure class="teaser card">
+      <div class="teaser-art">
+        <svg id="isoSvg" role="img" aria-label="Animated drawing of building 1 with three floors. Each room changes colour with its temperature through one simulated day, and dots show where people are."></svg>
+      </div>
+      <div class="teaser-side">
+        <p class="t-clock" id="tClock">04:30</p>
+        <p class="t-date">Tuesday 14 March · Atlanta · <span id="tOat">2 °C</span> outside</p>
+        <div class="t-day" aria-hidden="true"><div class="t-day-occ"></div><div class="t-day-now" id="tDayNow"></div><span style="left:25%">06:00</span><span style="left:79.2%">19:00</span></div>
+        <dl class="t-read">
+          <div><dt>People in the building</dt><dd id="tPeople">0</dd></div>
+          <div><dt>Heating and cooling power</dt><dd id="tPower">0 kW</dd></div>
+          <div><dt>Rooms in the comfort band</dt><dd id="tBand">0 of 39</dd></div>
+        </dl>
+        <p class="t-story" id="tStory">Night: nobody is in, so the rooms drift.</p>
+        <div class="legend-temp" aria-hidden="true">
+          <div class="lt-bar"></div>
+          <div class="lt-ticks"><span style="left:5.6%">289 K</span><span style="left:27.8%">291</span><span style="left:61.1%">294</span><span style="left:94.4%">297 K</span></div>
+          <div class="lt-band" style="left:61.1%;width:33.3%">comfort band</div>
+        </div>
+        <p class="t-key"><span class="dot-person"></span>one person</p>
+        <button class="btn-small" id="isoPlay" type="button" aria-pressed="true">Pause</button>
+      </div>
+      <figcaption class="teaser-cap">One simulated day in training building 1 (3 floors, 39 rooms), run by our controller, EDITH. Each room's colour is its temperature. Rooms with people stay inside the comfort band, 294–297 kelvin (K), which is 21–24 degrees Celsius (°C). Empty rooms get no heating or cooling, so their temperature drifts. The panel shows the building's heating and cooling power in kilowatts (kW).</figcaption>
+    </figure>
+  </div>
+
+  <div class="wrap stats" id="stats">
+    <div class="stat"><p class="stat-n"><span data-count="88">88</span>%</p><p class="stat-t">less cost than the organizers' best baseline controller, on the 30 training scenarios</p></div>
+    <div class="stat"><p class="stat-n"><span data-count="81">81</span>%</p><p class="stat-t">less cost on 8 held-out scenarios, in 4 new, larger buildings</p></div>
+    <div class="stat"><p class="stat-n"><span data-count="38">38</span> of 38</p><p class="stat-t">scenarios (30 training, 8 held-out) where it costs less than every baseline</p></div>
+    <div class="stat"><p class="stat-n">&lt; 9 ms</p><p class="stat-t">milliseconds (ms) of computing for each 5-minute step (the limit is 60 seconds)</p></div>
+  </div>
+</section>
+
+<section class="band" id="problem">
+  <div class="wrap">
+    <h2>What is the problem?</h2>
+    <p class="lead">Control a building that you have never seen.</p>
+    <p class="small gloss-hint">Each short form is spelled out where it first appears, and in the <a href="#glossary">glossary</a> at the end.</p>
+    <div class="grid-2">
+      <div class="prose">
+        <p>A building's HVAC system (heating, ventilation and air conditioning) keeps the rooms at a comfortable temperature. A controller is the program that runs it: every few minutes, it reads the sensors and changes the settings.</p>
+        <p>The Smart Buildings Challenge asks for one controller. It must run, without changes, on 6 office buildings that it has never seen, in the weather of 5 places that it has never seen. Each test is a <b>scenario</b>: one building, one place's weather, 30 days.</p>
+        <p>The organizers keep the test scenarios hidden and show the scores on a leaderboard. To practise, teams get 30 training scenarios: 6 other buildings, each in the weather of 5 places.</p>
+        <h3 class="mini">How each building heats and cools</h3>
+        <ul class="parts">
+          <li><b>Air-handling units (AHUs).</b> An AHU is a large fan box. It mixes outside air with air from the rooms, cools the mix when needed (a chiller makes the cold), and blows it through ducts to a group of rooms.</li>
+          <li><b>An air damper in each room.</b> It sets how much of the AHU's air comes into the room.</li>
+          <li><b>A reheat valve in each room.</b> It sends hot water through a small coil in the room's air supply, so the air warms up before it comes in.</li>
+          <li><b>A boiler and a pump.</b> The gas boiler heats the water, and the pump moves it to the rooms.</li>
+        </ul>
+        <p>So the AHUs can only cool the air. All heating comes from the reheat coils in the rooms.</p>
+        <p>Every 5 minutes for 30 days, the controller sets:</p>
+        <ul class="parts">
+          <li><b>In each room:</b> the damper and the reheat valve.</li>
+          <li><b>In each AHU:</b> on or off, the air temperature, the fan pressure and the share of outside air.</li>
+          <li><b>In the plant:</b> the boiler's water temperature and the pump.</li>
+        </ul>
+        <p>Each step has a cost for discomfort, energy and carbon: see “How each step is scored”.</p>
+        <div class="gets">
+          <div>
+            <h3>What the controller gets</h3>
+            <ul class="ticks">
+              <li>The floor plan, and which rooms each AHU serves.</li>
+              <li>Every 5 minutes: each room's temperature (5 minutes late), the outside air temperature, and the head count: the number of people in the whole building.</li>
+              <li>The time of day and the day of the week.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>What it does not get</h3>
+            <ul class="crosses">
+              <li>The date, or a weather forecast.</li>
+              <li>Which days are holidays.</li>
+              <li>Who is in which room.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <figure class="card score-card">
+        <h3>How each step is scored</h3>
+        <div class="split" aria-label="The cost of a step is 0.6 times discomfort, plus 0.2 times energy, plus 0.2 times carbon">
+          <span class="s-dis" style="flex:60">Discomfort × 0.6</span><span class="s-en" style="flex:20">Energy × 0.2</span><span class="s-co" style="flex:20">Carbon × 0.2</span>
+        </div>
+        <p class="small">The cost of a step adds three parts, with these weights.</p>
+        <p class="small">Try it. Move the room temperature, and change the number of people in the room.</p>
+        <div class="room-try">
+          <div class="room-box" id="tryRoom" aria-hidden="true"><div class="room-people" id="tryPeople"></div><span class="room-t" id="tryTemp">292.0 K</span></div>
+          <div class="fig try-fig" id="tryFig"><svg aria-hidden="true"></svg></div>
+        </div>
+        <div class="try-controls">
+          <label for="tryT">Room temperature</label>
+          <input type="range" id="tryT" min="286" max="305" step="0.1" value="292">
+          <div class="seg" id="tryN" role="group" aria-label="People in the room">
+            <button type="button" data-n="0">Empty</button><button type="button" data-n="1" aria-pressed="true">1 person</button><button type="button" data-n="2">2 people</button>
+          </div>
+        </div>
+        <p class="try-out" id="tryOut" aria-live="polite"></p>
+        <ul class="small parts">
+          <li>The comfort band is 294–297 K, which is 21–24 °C. K is kelvin, a unit of temperature: 273.15 K is 0 °C, and a change of 1 K is a change of 1 °C.</li>
+          <li>Discomfort is zero inside the band. Outside the band, it grows by 0.2 for each kelvin, and faster after 5 K.</li>
+          <li>Discomfort counts only for people. A step's discomfort is the mean over all the people in the building.</li>
+          <li>People come only on workdays: they arrive between 06:00 and 13:00, and they leave by 19:00. So nights, weekends and holidays have no discomfort.</li>
+          <li>Energy and carbon grow in a straight line with the power used. Electricity runs the fans, the chiller and the pump. Gas runs the boiler.</li>
+          <li>The energy part is the money paid for energy. The carbon part is the mass of carbon dioxide (CO₂) released.</li>
+          <li>Electricity costs 5 to 9 times as much per kilowatt-hour (kWh) as gas, but gas releases about twice as much CO₂ per kWh.</li>
+          <li>A scenario's score is the mean cost per step over 30 days (8,640 steps). Lower is better.</li>
+        </ul>
+        <p class="takeaway">So: use power only to keep an occupied room inside the band.</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="band band-alt" id="idea">
+  <div class="wrap">
+    <h2>What did we do?</h2>
+    <p class="lead">Our controller, EDITH, does as little as it can, as late as it can. Three words describe it: Float, Land, Learn.</p>
+    <p class="intro">Most controllers, the baselines too, hold each room at one target temperature (a setpoint) near the middle of the comfort band. EDITH lets the temperature move freely inside the band, and acts only at the band's edges.</p>
+    <figure class="card concept">
+      <div class="concept-head">
+        <h3>A day in one room (schematic)</h3>
+        <button class="btn-small" id="cPlay" type="button">Play the day</button>
+      </div>
+      <div class="concept-legend" aria-hidden="true">
+        <span><i class="ln ln-base"></i>Hold a setpoint (a typical controller)</span>
+        <span><i class="ln ln-edith"></i>EDITH, room with people</span>
+        <span><i class="ln ln-empty"></i>EDITH, room found empty (may drift down to 290 K)</span>
+        <span class="sm-only"><i class="ln ln-strip"></i>band edge + learned margin</span>
+      </div>
+      <div class="fig concept-fig" id="cFig"><svg role="img" aria-label="Schematic room temperature over one day. A typical controller holds the middle of the comfort band from early morning to 19:00. EDITH lets the room drift at night, warms it just in time, holds the low edge of the band, and lets it drift again when the room is empty."></svg></div>
+      <p class="concept-story" id="cStory" aria-live="polite">Press play to walk through the day.</p>
+    </figure>
+    <div class="cards-3">
+      <article class="step-card" data-step="1"><p class="step-n">1</p><h3>Float</h3><p>Comfort is free inside the band and in empty rooms. So EDITH lets the room's temperature drift: no heating or cooling, only a small minimum airflow.</p></article>
+      <article class="step-card" data-step="2"><p class="step-n">2</p><h3>Land</h3><p>Before people arrive, or when a room is about to leave the band, EDITH gives just enough heating or cooling to put the room on the nearer edge of the band. Holding the edge costs less than holding the middle. On a cold day, a room on the low edge is cooler, so less heat goes out through its walls. On a hot day, the high edge works the same way.</p></article>
+      <article class="step-card" data-step="3"><p class="step-n">3</p><h3>Learn</h3><p>EDITH learns each building while it runs: a heat model of each room, a safety margin for each room (how close to the edge it can go), and which rooms are empty (from drops in the head count).</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="day">
+  <div class="wrap">
+    <h2>Watch it run</h2>
+    <p class="lead">One real simulated day: the same building, weather and people, run by two controllers. Press play, or drag along the time line.</p>
+  </div>
+  <div class="wrap-wide">
+    <div class="card demo">
+      <div class="demo-bar">
+        <button class="btn-play" id="dPlay" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="dPlayIcon" d="M7 4l13 8-13 8z"/></svg></button>
+        <div class="demo-clock"><p id="dClock">04:30</p><p class="muted">Tuesday 14 March · Atlanta · <span id="dOat">2 °C</span> outside · <span id="dPeople">0</span> people in</p></div>
+        <div class="demo-sel">
+          <div class="seg" id="dFloor" role="group" aria-label="Floor"><button type="button" data-f="0">Floor 1</button><button type="button" data-f="1" aria-pressed="true">Floor 2</button><button type="button" data-f="2">Floor 3</button></div>
+          <div class="seg" id="dSpeed" role="group" aria-label="Speed"><button type="button" data-s="1" aria-pressed="true">1×</button><button type="button" data-s="3">3×</button></div>
+        </div>
+      </div>
+      <p class="demo-story" id="dStory" aria-live="polite"></p>
+      <div class="demo-plans">
+        <figure class="plan" id="planE">
+          <figcaption><span class="who"><i class="sw sw-edith"></i>Our controller (EDITH)</span><span class="pow" id="dPowE">0 kW</span></figcaption>
+          <div class="plan-svg"><svg role="img" aria-label="Floor plan run by our controller, rooms coloured by temperature"></svg></div>
+          <div class="cost" id="dCostE"></div>
+        </figure>
+        <figure class="plan" id="planB">
+          <figcaption><span class="who"><i class="sw sw-base"></i>Baseline: PID with water reset</span><span class="pow" id="dPowB">0 kW</span></figcaption>
+          <div class="plan-svg"><svg role="img" aria-label="Floor plan run by the baseline controller, rooms coloured by temperature"></svg></div>
+          <div class="cost" id="dCostB"></div>
+        </figure>
+      </div>
+      <div class="demo-legend">
+        <div class="legend-temp" aria-hidden="true">
+          <div class="lt-bar"></div>
+          <div class="lt-ticks"><span style="left:5.6%">289 K</span><span style="left:27.8%">291</span><span style="left:61.1%">294</span><span style="left:94.4%">297 K</span></div>
+          <div class="lt-band" style="left:61.1%;width:33.3%">comfort band</div>
+        </div>
+        <ul class="keys">
+          <li><span class="dot-person"></span>one person (EDITH cannot see who is where)</li>
+          <li><span class="key-out key-red"></span>people in a room outside the band (they feel it)</li>
+          <li><span class="key-out key-teal"></span>room found empty, left to drift</li>
+        </ul>
+      </div>
+      <div class="fig demo-time" id="dTime"><svg role="img" aria-label="Time line of the day: median room temperature, heating and cooling power, and people in the building, for both controllers. Click or drag to move in time."></svg></div>
+      <ul class="small parts demo-note">
+        <li><b>Cost so far:</b> the step costs added up since midnight. A day has 288 steps.</li>
+        <li><b>Baseline:</b> PID with water reset, the organizers' best rule-based controller on the training scenarios. PID (proportional–integral–derivative) control is a standard feedback rule: each AHU acts when the mean temperature of its rooms leaves the band. Water reset sets the boiler's water temperature from the rooms' need for heat. This baseline starts to heat at 06:00, when the comfort hours start.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band band-alt" id="method">
+  <div class="wrap">
+    <h2>How does it decide?</h2>
+    <p class="lead">Every 5 minutes, in any building, EDITH runs the same four steps. Its rules and settings are fixed: we chose them on the training scenarios. In each new building, it learns the rest while it runs.</p>
+    <ol class="loop" id="loop">
+      <li><p class="loop-k">Sense</p><ul>
+        <li>Read each room's temperature (it arrives 5 minutes late), the outside air temperature and the head count.</li>
+      </ul></li>
+      <li><p class="loop-k">Learn</p><ul>
+        <li>Update each room's heat model with the new reading. Use the model to estimate each room's temperature now.</li>
+        <li>Did the room leave the band? Then make its safety margin larger. If not, make it a little smaller.</li>
+        <li>Did the head count drop? Then find the room that cooled below its prediction: its person left. Mark that room empty until the next morning.</li>
+      </ul></li>
+      <li><p class="loop-k">Decide</p><ul>
+        <li>For each room, the heat model predicts the next 15 minutes with no heating or cooling. If the room stays a margin inside the band, let it float.</li>
+        <li>If not, use the model in reverse: find the power that brings the room to the nearer edge, plus its margin, in 15 minutes. Give the room only that power.</li>
+        <li>An empty room gets a wider band, 290–301 K, so it can drift further.</li>
+        <li>Each AHU picks heating or cooling mode by a vote of the rooms that need power. Rooms that float do not vote. In heating mode, the AHU does not cool, and the reheat coils add the heat.</li>
+        <li>At night, the AHUs rest. They also rest on holidays: EDITH sees a holiday when nobody arrives. Each AHU starts its morning warm-up just early enough for its slowest room to reach the band by 06:00. It learns how fast its rooms warm up from earlier mornings.</li>
+      </ul></li>
+      <li><p class="loop-k">Act</p><ul>
+        <li>Choose each AHU's air temperature and share of outside air at the lowest cost.</li>
+        <li>Turn each room's power into a damper and a reheat-valve setting. Set the fans, the boiler and the pump.</li>
+      </ul></li>
+    </ol>
+    <div class="small loop-note">
+      <p>A few extra rules act only in some weather or at some times. For example:</p>
+      <ul class="parts">
+        <li>Cool the building with night air before a hot day.</li>
+        <li>Catch up quickly when a room is still cold after a late warm-up.</li>
+        <li>Raise the fan pressure when a room's damper is fully open.</li>
+      </ul>
+      <p>The weather and the time of day switch these rules on and off. The name of the building never does.</p>
+    </div>
+    <h3 class="sub">What it learns, building by building</h3>
+    <div class="cards-3 learn">
+      <article class="card learn-card">
+        <h3>A heat model of each room</h3>
+        <p>For each room, the model predicts the temperature 5 minutes ahead. It uses the heating or cooling that the room gets, the outside air, the rooms next to it, and a slow average temperature that stands for the floor and walls.</p>
+        <p class="formula">change in 5 minutes<br>= a × power<br>+ b × (outside − room)<br>+ c × (next rooms − room)<br>+ d × (floor and walls − room)<br>+ e</p>
+        <p>At start-up, EDITH sets a, b, c and d from the room's floor area and wall lengths in the floor plan. For example, <span class="nw">a = 1 / (22.3 × A)</span>, where A is the room's floor area in square metres (m²). After every step, the model compares its prediction with the new reading and corrects each number a little (recursive least squares, with a memory of about one week). The full model also uses the last step's power and temperature change.</p>
+        <div class="fig err-fig" id="errFig"><svg role="img" aria-label="Prediction error of the room model at 5, 15, 30 and 60 minutes: 0.012, 0.038, 0.071 and 0.140 kelvin before learning, 0.004, 0.012, 0.023 and 0.047 kelvin after learning."></svg></div>
+        <p class="small">Mean prediction error, 5 to 60 minutes ahead, in buildings that we left out when we fitted the starting numbers. Start: the numbers from the floor plan only. Learned: corrected after every step. Learning while it runs makes the 1-hour error 3 times smaller.</p>
+      </article>
+      <article class="card learn-card">
+        <h3>A safety margin for each room</h3>
+        <p>The margin is how far inside the band edge EDITH holds the room. A small margin saves energy; a large margin is safer. A miss is a step after which the room is outside the band. EDITH counts only the steps when it holds the room near that edge. After each miss, the margin grows. After each step with no miss, it shrinks a little.</p>
+        <div class="fig mar-fig" id="marFig"><svg role="img" aria-label="Schematic: a room's margin starts at 0.6 kelvin and settles near 0.1 kelvin after about 8 days. Each miss pushes it up."></svg></div>
+        <p class="small">Schematic. The margin settles where the room misses on about 8% of the steps near the heating edge (3% near the cooling edge). It settles in 8–10 days.</p>
+        <p class="small">Why accept misses at all? A wider margin costs energy on every step, and a miss costs discomfort. We chose the two rates on the training scenarios to balance these costs. The name of this rule is adaptive conformal inference.</p>
+      </article>
+      <article class="card learn-card">
+        <h3>Which rooms are empty</h3>
+        <p>A person gives off about 70 watts (W) of heat. People arrive only between 06:00 and 13:00, and a person who leaves does not come back that day. So after 13:00, a drop in the head count means that someone left for the day. Their room then cools a little below the model's prediction, and EDITH matches the drop to that room.</p>
+        <p>Before 13:00, EDITH keeps every room ready: a person who arrives in a cold room feels it at once.</p>
+        <div class="fig occ-fig" id="occFig"><svg role="img" aria-label="Schematic: the head count drops from 12 to 11, and at the same time one room's prediction error drops by about 0.03 kelvin. The controller marks that room empty."></svg></div>
+        <p class="small">Schematic. In a 100 m² room, one person's 70 W is about 0.03 K per step. EDITH checks all rooms together and keeps up to 40 guesses of who is where, so it can also follow a room with two people. It calls a room empty only when it is 99% sure (98% in hot weather). In 19 test runs where we knew who was where, it never called an occupied room empty.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="results">
+  <div class="wrap">
+    <h2>What do we find?</h2>
+    <p class="lead">It works, and it transfers to buildings it has never seen.</p>
+    <div class="card tests">
+      <h3>How we test</h3>
+      <ul class="parts">
+        <li><b>Training scenarios (30).</b> The challenge's public scenarios: 6 buildings, each in the weather of 5 places. We tuned EDITH's settings on these.</li>
+        <li><b>Held-out scenarios (8).</b> 4 new buildings that we made with the challenge's building generator, each in the weather of 2 places that training does not use. They are larger than the training buildings (134–203 rooms). We never tuned on them.</li>
+        <li><b>Leaderboard.</b> The challenge's own hidden test: 6 other buildings and 5 other places. Only the organizers can see these scenarios. Each entry gets one score.</li>
+        <li><b>Baselines.</b> The organizers' simple rule-based controllers:
+          <ul>
+            <li>Fixed setpoint: keeps every room in the comfort band, day and night.</li>
+            <li>PID: a standard feedback rule. Each AHU acts when the mean temperature of its rooms leaves the band. At night and on weekends, it uses a wider band.</li>
+            <li>PID with water reset: PID, and the boiler's water temperature follows the rooms' need for heat.</li>
+          </ul>
+          Other teams' controllers are stronger. We compare with two of them below.</li>
+        <li><b>Different sets, different scores.</b> Each set has its own buildings and weather. Compare controllers on the same set, not one set with another.</li>
+        <li><b>Score × 10³.</b> We show the score times 1,000, so 0.0066 reads as 6.6.</li>
+      </ul>
+    </div>
+
+    <div class="grid-2 res-top">
+      <figure class="card">
+        <h3>Cost against the official baselines</h3>
+        <p class="small">Score × 10³, lower is better. Each value is the mean over full 30-day scenarios.</p>
+        <div id="bars" class="bars"></div>
+      </figure>
+      <figure class="card">
+        <h3>38 scenarios, 38 wins</h3>
+        <p class="small">Each dot is one 30-day scenario: 30 training and 8 held-out. The best baseline is the lowest of the three in that scenario. Below the grey line, EDITH costs less than it. In all 38, it costs 71–96% less. Hover or tap a dot.</p>
+        <div class="fig scat-fig" id="scatFig"><svg role="img" aria-label="Scatter plot of 38 scenarios. In every scenario, our score is 71 to 96 percent lower than the best baseline's score."></svg></div>
+        <div class="tip" id="scatTip" hidden></div>
+      </figure>
+    </div>
+
+    <div class="grid-2">
+      <figure class="card">
+        <h3>Remove one part at a time</h3>
+        <p class="small">How much worse the score gets when we remove one part and keep the rest (30 training scenarios). PI (proportional–integral) control is a standard feedback rule. It reacts to the error now and to the error added up over time, with no prediction.</p>
+        <div id="abl" class="bars abl"></div>
+        <p class="takeaway">Float and Land give most of the gain.</p>
+      </figure>
+      <figure class="card">
+        <h3>Which learning transfers?</h3>
+        <p class="small">Score × 10³ in training and on new buildings. Lower is better.</p>
+        <ul class="keys keys-col" aria-hidden="true">
+          <li><i class="ln ln-rl"></i>RL (reinforcement learning): another team's openly shared controller, trained in advance on the training buildings</li>
+          <li><i class="ln ln-mpc"></i>MPC (model predictive control): another team's openly shared controller; it fits a model while it runs</li>
+          <li><i class="ln ln-train"></i>Ours: learns while it runs, starting from the floor plan</li>
+        </ul>
+        <div class="fig slope-fig" id="slopeFig"><svg role="img" aria-label="Slope chart. Another team's RL controller, trained in advance, goes from 8.9 in training to 23.7 on new buildings, 165 percent worse. Another team's MPC, which learns while it runs, goes from 10.6 to 15.9, 50 percent worse. Ours goes from 6.6 to 9.75 on larger new buildings, 48 percent worse."></svg></div>
+        <ul class="small parts">
+          <li>New buildings: RL and MPC were tested on 18 scenarios in 12 buildings that we generated. Ours was tested on our 8 held-out scenarios, in larger buildings.</li>
+          <li>On new buildings, the MPC (it learns while it runs) was 50% worse than in training. The RL controller (trained in advance) was 165% worse.</li>
+          <li>The leaderboard had the same test for all three: RL 11.3 · MPC 10.6 · ours 9.5. RL was better than MPC in training, but worse on the leaderboard.</li>
+        </ul>
+        <p class="takeaway">Online learning transferred better, and the leaderboard agrees.</p>
+      </figure>
+    </div>
+
+    <figure class="card ladder">
+      <div class="ladder-head">
+        <div>
+          <h3>34 iterations: our tests against the leaderboard</h3>
+          <p class="small">Each iteration tested one or two changes. Hover or tap a point to see the change.</p>
+          <ul class="small parts">
+            <li>From the first iteration to the last, the training score fell 32% and the leaderboard score fell 29%.</li>
+            <li>Step by step, the changes on training and on the leaderboard had a correlation of 0.85. So our own tests were a good guide to the hidden test.</li>
+          </ul>
+        </div>
+        <ul class="keys keys-row" aria-hidden="true">
+          <li><i class="ln ln-lb"></i>Leaderboard (hidden test)</li>
+          <li><i class="ln ln-held"></i>Our 8 held-out scenarios</li>
+          <li><i class="ln ln-train"></i>30 training scenarios</li>
+        </ul>
+      </div>
+      <div class="fig ladder-fig" id="ladFig"><svg role="img" aria-label="Line chart of 34 iterations. All three scores fall step by step: training from 9.7 to 6.6, the leaderboard from 13.3 to 9.5, our held-out scenarios from 12.8 to 9.8 (times ten to the minus three)."></svg></div>
+      <div class="tip" id="ladTip" hidden></div>
+    </figure>
+  </div>
+</section>
+
+<section class="band band-note" id="flaw">
+  <div class="wrap note">
+    <p class="note-k">A note on a simulator flaw</p>
+    <div class="note-b">
+    <p>The round-one simulator had a billing flaw. When a controller moved the boiler's water-temperature setting up and down, the simulator did not bill all of the boiler's heat.</p>
+    <ul class="parts">
+      <li>EDITH does not use the flaw. No result on this page uses it.</li>
+      <li>To measure the flaw, we sent labelled test entries that used it. They lowered our leaderboard score by <b>41%</b>, more than all our real gains together <b>(29%)</b>.</li>
+      <li>So a low round-one leaderboard score can come from the flaw, not from better control. The organizers corrected the flaw for round two.</li>
+    </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band take" id="take">
+  <div class="wrap">
+    <p class="take-k">Our take-home message</p>
+    <p class="take-q">Learn the building, not the policy.</p>
+    <p class="take-t">A policy is a fixed control rule that is trained in advance. Our controller learns each new building while it runs, in under 9 milliseconds per step, and costs 88% less than the best baseline (81% less on new buildings).</p>
+  </div>
+</section>
+
+<section class="band band-alt" id="glossary">
+  <div class="wrap">
+    <h2>Glossary</h2>
+    <p class="lead">The short forms and units on this page.</p>
+    <dl class="gloss">
+      <div><dt>AHU</dt><dd>Air-handling unit. A large fan box. It mixes outside air with air from the rooms, cools the mix when needed, and blows it to a group of rooms.</dd></div>
+      <div><dt>°C</dt><dd>Degrees Celsius.</dd></div>
+      <div><dt>CO₂</dt><dd>Carbon dioxide.</dd></div>
+      <div><dt>EDITH</dt><dd>The name of our controller. It is a name, not a short form.</dd></div>
+      <div><dt>HVAC</dt><dd>Heating, ventilation and air conditioning.</dd></div>
+      <div><dt>K</dt><dd>Kelvin, a unit of temperature. 273.15 K is 0 °C. A change of 1 K is a change of 1 °C.</dd></div>
+      <div><dt>kW</dt><dd>Kilowatt, a unit of power: 1,000 watts.</dd></div>
+      <div><dt>kWh</dt><dd>Kilowatt-hour, a unit of energy: 1 kW for 1 hour.</dd></div>
+      <div><dt>m²</dt><dd>Square metre, a unit of area.</dd></div>
+      <div><dt>MPC</dt><dd>Model predictive control. At each step, the controller uses a model to predict ahead, and it chooses the actions with the lowest predicted cost.</dd></div>
+      <div><dt>ms</dt><dd>Millisecond: one thousandth of a second.</dd></div>
+      <div><dt>NeurIPS</dt><dd>The Conference on Neural Information Processing Systems.</dd></div>
+      <div><dt>PI</dt><dd>Proportional–integral control. A feedback rule that reacts to the error now and to the error added up over time.</dd></div>
+      <div><dt>PID</dt><dd>Proportional–integral–derivative control. PI control that also reacts to how fast the error changes.</dd></div>
+      <div><dt>RL</dt><dd>Reinforcement learning. The controller learns its rule by trial and error in a simulator, before it runs.</dd></div>
+      <div><dt>W</dt><dd>Watt, a unit of power.</dd></div>
+      <div><dt>× 10³</dt><dd>Times 1,000. We show each score times 1,000, so 0.0066 reads as 6.6.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="band" id="paper">
+  <div class="wrap">
+    <h2>Paper and poster</h2>
+    <div class="grid-3 docs">
+      <a class="card doc" href="assets/float-land-learn-paper.pdf">
+        <div class="doc-pages" aria-hidden="true"><img src="assets/paper-p2.jpg" alt="" loading="lazy"><img src="assets/paper-p1.jpg" alt="" loading="lazy"></div>
+        <div><h3>Paper (PDF)</h3><p class="small">Round-one paper, The Smart Buildings Challenge, NeurIPS 2026. 8 pages and an appendix.</p></div>
+      </a>
+      <a class="card doc" href="assets/float-land-learn-poster.pdf">
+        <div class="doc-pages doc-poster" aria-hidden="true"><img src="assets/poster.jpg" alt="" loading="lazy"></div>
+        <div><h3>Poster (PDF)</h3><p class="small">61 × 85 centimetres, for the poster session in Paris on Sunday 13 December 2026.</p></div>
+      </a>
+      <div class="card doc doc-code" id="code">
+        <div class="doc-pages doc-lock" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="10" y="21" width="28" height="20" rx="3"/><path d="M16 21v-6a8 8 0 0 1 16 0v6"/></svg></div>
+        <div><h3>Code</h3><p class="small">The competition is still running. We will release the code in <a href="https://github.com/KavinAravindhan/float-land-learn">this page's GitHub repository</a> after it ends (15 January 2027).</p></div>
+      </div>
+    </div>
+    <p class="small docs-note">The paper's page on OpenReview: <a href="https://openreview.net/forum?id=tbB7JrCJaq">openreview.net/forum?id=tbB7JrCJaq</a></p>
+  </div>
+</section>
+
+<section class="band band-alt" id="cite">
+  <div class="wrap">
+    <h2>Cite</h2>
+    <div class="card bib">
+      <button class="btn-small" id="bibCopy" type="button">Copy</button>
+<pre id="bibText">@inproceedings{rajkumar2026floatlandlearn,
+  title     = {Float, Land, Learn: Transferable {HVAC} Control for Unseen Buildings},
+  author    = {Kavin Aravindhan Rajkumar and Sri Roopa Ramesh Babu and Siva Sathwik Kommi},
+  booktitle = {Smart Buildings Competition Track at the 40th Conference on
+               Neural Information Processing Systems (NeurIPS 2026)},
+  year      = {2026},
+  url       = {https://openreview.net/forum?id=tbB7JrCJaq}
+}</pre>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <p class="foot-t">Float, Land, Learn</p>
+      <p>Competition track: The Smart Buildings Challenge · NeurIPS 2026 · Paris</p>
+    </div>
+    <div class="foot-small">
+      <p>We thank the organizers of the Smart Buildings Challenge for the simulator, the building generator and their answers on the forum.</p>
+      <p>Building 1's floor plan and the simulator come from the challenge's starter kit (Apache License 2.0). All results on this page are from the round-one paper and use the round-one simulator.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
